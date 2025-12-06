@@ -1,0 +1,126 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Allergen Site Generator</title>
+    <meta name="theme-color" content="#311b4f"/>
+    <link rel="icon" href="./assets/favicon.svg" type="image/svg+xml">
+    <link rel="stylesheet" href="./style.css" />
+    <!-- Libraries for client-only generation -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/jszip@3.10.1/dist/jszip.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/file-saver@2.0.5/dist/FileSaver.min.js"></script>
+  </head>
+  <body>
+    <header class="header">
+      <div class="container head-wrap">
+        <div class="brand">
+          <span class="logo-dot"></span>
+          <span class="brand-title">Allergen Site Generator</span>
+        </div>
+        <a class="link" href="#help">Help</a>
+      </div>
+    </header>
+
+    <main class="container">
+      <section class="card">
+        <h2>1) Upload your menu spreadsheet</h2>
+        <div class="grid">
+          <div>
+            <label class="label">XLSX file</label>
+            <input id="file" type="file" accept=".xlsx,.xls" class="input" />
+            <p class="hint">Expected: Column A = Category or Item. Columns B..N = Allergen names. Cells with X = contains allergen.<br>Use tokens for reasons: <code>XR</code> (modifiable), <code>XB</code> (cross-contamination), <code>XK</code> or plain <code>X</code> (cannot modify).</p>
+          </div>
+          <div>
+            <label class="label">Branding</label>
+            <div class="row">
+              <input id="brandName" class="input" placeholder="Restaurant name (e.g., Cafe Tu Tu Tango)" />
+            </div>
+            <div class="row colors">
+              <div>
+                <span>Dark Purple</span>
+                <input id="colorPurple" type="color" value="#311b4f" />
+              </div>
+              <div>
+                <span>Dark Yellow</span>
+                <input id="colorYellow" type="color" value="#b58b00" />
+              </div>
+              <div>
+                <span>Dark Red</span>
+                <input id="colorRed" type="color" value="#8b1c1c" />
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>2) Mapping & cleanup</h2>
+        <div class="grid">
+          <div>
+            <label class="label">Header row detection</label>
+            <select id="headerMode" class="input">
+              <option value="auto" selected>Auto (first row with ≥3 non-empty cells)</option>
+              <option value="first">Row 1</option>
+            </select>
+          </div>
+          <div>
+            <label class="label">Category detection</label>
+            <select id="categoryMode" class="input">
+              <option value="colon" selected>Rows ending with ":" are categories</option>
+              <option value="none">No categories (everything uncategorized)</option>
+            </select>
+            <p class="hint">Tip: make category rows end with a colon (e.g., <em>Small Plates:</em>).</p>
+          </div>
+          <div>
+            <label class="label">Plain "X" default meaning</label>
+            <select id="plainX" class="input">
+              <option value="cannot" selected>Cannot be modified to avoid</option>
+              <option value="modifiable">Can be modified to avoid</option>
+              <option value="cross">Contains due to cross contamination</option>
+            </select>
+            <p class="hint">Tokens override the default: XR=modifiable, XB=cross contamination, XK=cannot modify.</p>
+          </div>
+          <div>
+            <label class="label">Ignore rows</label>
+            <div class="row">
+              <label><input type="checkbox" id="ignorePrintDate" checked> Ignore rows starting with "Print Date"</label>
+            </div>
+            <div class="row">
+              <label><input type="checkbox" id="ignoreKeyBlock" checked> Ignore "Key" section at the bottom</label>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="card">
+        <h2>3) Preview</h2>
+        <div class="preview-toolbar">
+          <button id="buildPreview" class="btn">Build preview</button>
+          <span class="muted">After uploading + mapping, click “Build preview”.</span>
+        </div>
+        <div id="preview" class="preview"></div>
+      </section>
+
+      <section class="card">
+        <h2>4) Generate website</h2>
+        <button id="downloadZip" class="btn" disabled>Download Website (ZIP)</button>
+        <span class="muted">Produces a ready-to-deploy static site.</span>
+      </section>
+
+      <section id="help" class="card">
+        <h2>Format guide</h2>
+        <ul>
+          <li><strong>Column A</strong>: Category (if ends with “:”) or Item name.</li>
+          <li><strong>Columns B..N</strong>: Allergen names in the header row.</li>
+          <li><strong>Cells</strong>: Use <code>XR</code>, <code>XB</code>, <code>XK</code> or plain <code>X</code>.</li>
+          <li>Rows starting with “Print Date” are ignored. “Key” section at bottom is ignored.</li>
+        </ul>
+      </section>
+    </main>
+
+    <footer class="footer">© <span id="year"></span> Allergen Site Generator</footer>
+    <script src="./app.js" defer></script>
+  </body>
+</html>
